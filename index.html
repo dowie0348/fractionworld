@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>분수 놀이터</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap');
+
+  :root{
+    --bg: #EAF6FF;
+    --card: #FFFFFF;
+    --ink: #1B3A63;
+    --sub-ink: #5B7BAA;
+    --yellow: #FFC93C;
+    --coral: #FF6B5B;
+    --coral-dark: #C23F2E;
+    --mint: #2FBE96;
+    --purple: #8C6FE6;
+    --line: #D7E9FB;
+    --red: #E24B4A;
+    --radius: 22px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    font-family: 'Gowun Dodum', sans-serif;
+    color: var(--ink);
+    padding: 20px 14px 60px;
+  }
+
+  .app{ max-width: 900px; margin: 0 auto; }
+
+  header{ text-align:center; margin-bottom: 20px; }
+  h1{
+    font-family: 'Jua', sans-serif;
+    font-size: clamp(26px, 5vw, 38px);
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+  .subtitle{
+    font-size: 15px;
+    color: var(--sub-ink);
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  .screen{ display:none; }
+  .screen.visible{ display:block; }
+
+  .back-btn{
+    font-family:'Jua', sans-serif;
+    font-size: 14px;
+    background: var(--card);
+    border: 2px solid var(--line);
+    color: var(--sub-ink);
+    border-radius: 999px;
+    padding: 8px 16px;
+    cursor: pointer;
+    margin-bottom: 16px;
+  }
+  .back-btn:hover{ border-color: var(--coral); color: var(--coral-dark); }
+
+  .mode-grid{
+    display:flex;
+    gap: 20px;
+    justify-content:center;
+    flex-wrap: wrap;
+    margin-top: 30px;
+  }
+  .mode-card{
+    background: var(--card);
+    border: 3px solid var(--line);
+    border-radius: var(--radius);
+    width: 280px;
+    padding: 22px 20px 26px;
+    text-align:center;
+    cursor:pointer;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .mode-card:hover{ transform: translateY(-4px); border-color: var(--coral); }
+  .mode-icon{ display:flex; justify-content:center; margin-bottom: 10px; gap: 4px; }
+  .mode-title{
+    font-family:'Jua', sans-serif;
+    font-size: 19px;
+    margin: 6px 0 8px;
+    color: var(--coral-dark);
+  }
+  .mode-desc{ font-size: 13px; color: var(--sub-ink); line-height:1.6; }
+
+  .tabs{
+    display:flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content:center;
+    margin: 16px 0 10px;
+  }
+  .tab{
+    font-family:'Jua', sans-serif;
+    font-size: 15px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    border: 3px solid var(--line);
+    background: var(--card);
+    color: var(--sub-ink);
+    cursor: pointer;
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .tab:hover{ transform: translateY(-2px); }
+  .tab.active{
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #6B4400;
+  }
+
+  .shape-toggle{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 10px;
+    margin: 10px 0 20px;
+    font-size: 14px;
+    color: var(--sub-ink);
+  }
+  .shape-btn{
+    font-family:'Jua', sans-serif;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 2px solid var(--line);
+    background: var(--card);
+    cursor:pointer;
+    color: var(--sub-ink);
+  }
+  .shape-btn.active{
+    background: var(--mint);
+    border-color: var(--mint);
+    color: #063D30;
+  }
+
+  .tool-row{
+    display:flex;
+    gap: 10px;
+    justify-content:center;
+    flex-wrap: wrap;
+    margin: 4px 0 22px;
+  }
+  .tool-btn{
+    font-family:'Jua', sans-serif;
+    font-size: 14px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 2px solid var(--line);
+    background: var(--card);
+    color: var(--sub-ink);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap: 6px;
+  }
+  .tool-btn:hover{ border-color: var(--coral); color: var(--coral-dark); }
+  .tool-btn.recording{ background: var(--red); border-color: var(--red); color: #fff; }
+
+  .rec-indicator{
+    display:none;
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--red);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 999px;
+    align-items:center;
+    gap: 8px;
+    font-family:'Jua', sans-serif;
+    font-size: 13px;
+    z-index: 999;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+  }
+  .rec-indicator svg{ animation: mic-pulse 1s infinite; }
+  @keyframes mic-pulse{ 0%,100%{ opacity:1; } 50%{ opacity: 0.35; } }
+
+  .stage{
+    display:flex;
+    align-items: center;
+    justify-content:center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .side{
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 3px solid var(--line);
+    padding: 18px 16px 20px;
+    width: 260px;
+    text-align:center;
+  }
+  .side h2{
+    font-family:'Jua', sans-serif;
+    font-size: 18px;
+    margin: 0 0 12px;
+  }
+  #sideA h2, #sideMA h2{ color: var(--coral-dark); }
+  #sideB h2, #sideMB h2{ color: var(--purple); }
+
+  .solo-side{
+    width: 420px;
+    max-width: 100%;
+    padding: 28px 24px 32px;
+  }
+
+  .controls{ display:flex; flex-direction:column; gap: 10px; margin-bottom: 14px; }
+  .controls label{
+    display:flex;
+    flex-direction:column;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--sub-ink);
+    text-align:left;
+  }
+  .controls input[type=range]{ width: 100%; accent-color: var(--coral); }
+
+  .viz{
+    min-height: 150px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .solo-side .viz{ min-height: 220px; }
+  .shape-svg{ display:block; }
+
+  .fraction-label{
+    font-family:'Jua', sans-serif;
+    font-size: 22px;
+    color: var(--ink);
+  }
+  .solo-side .fraction-label{ font-size: 30px; }
+  .frac-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+  }
+  .frac-whole{ font-size: 1.2em; }
+  .frac{
+    display:inline-flex;
+    flex-direction:column;
+    align-items:center;
+    line-height:1.15;
+  }
+  .frac-num, .frac-den{ padding: 0 4px; }
+  .frac-bar{
+    width: 100%;
+    height: 3px;
+    background: var(--ink);
+    margin: 3px 0;
+    border-radius: 2px;
+  }
+
+  .balance-wrap{ width: 220px; display:flex; justify-content:center; }
+
+  #captureArea{ padding: 6px; }
+
+  .result-banner{
+    margin: 26px auto 0;
+    max-width: 560px;
+    background: var(--card);
+    border: 3px solid var(--yellow);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    text-align:center;
+  }
+  .result-title{
+    font-family:'Jua', sans-serif;
+    font-size: 20px;
+    margin: 0 0 6px;
+    color: var(--coral-dark);
+  }
+  .result-desc{
+    font-size: 14px;
+    color: var(--sub-ink);
+    line-height: 1.6;
+    margin:0;
+  }
+
+  .mission-steps{
+    max-width: 480px;
+    margin: 18px auto 0;
+    background: var(--card);
+    border: 3px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 22px;
+    font-size: 14px;
+    color: var(--sub-ink);
+    line-height: 1.8;
+    text-align:left;
+  }
+  .mission-steps p{ margin: 4px 0; }
+
+  .mission-preview{ margin-top: 10px; }
+
+  @media (max-width: 640px){
+    .stage{ flex-direction: column; }
+    .balance-wrap{ order: 2; }
+    .side{ width: 100%; max-width: 320px; }
+    .solo-side{ width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <h1>분수 놀이터</h1>
+    <p class="subtitle" id="mainSubtitle">분수를 자유롭게 살펴볼까요, 두 분수의 크기를 비교해볼까요, 미션에 도전해볼까요?<br>원하는 놀이를 골라 보세요.</p>
+  </header>
+
+  <div class="rec-indicator" id="recIndicator">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="12" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0014 0M12 18v4M8 22h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>녹음 중이에요</span>
+  </div>
+
+  <section class="screen visible" id="landing">
+    <div class="mode-grid">
+      <div class="mode-card" id="goSolo">
+        <div class="mode-icon" id="soloPreview"></div>
+        <p class="mode-title">분수 살펴보기</p>
+        <p class="mode-desc">내가 고른 분수를 피자, 막대과자, 수직선으로 크게 보여줘요.</p>
+      </div>
+      <div class="mode-card" id="goCompare">
+        <div class="mode-icon" id="comparePreview"></div>
+        <p class="mode-title">분수 크기 비교하기</p>
+        <p class="mode-desc">두 분수를 나란히 놓고 저울로 크기를 비교해요.</p>
+      </div>
+      <div class="mode-card" id="goMission">
+        <div class="mode-icon" id="missionPreviewIcon"></div>
+        <p class="mode-title">미션: 분수 선생님</p>
+        <p class="mode-desc">분수를 뽑아 친구에게 설명하고, 사진과 목소리로 기록을 남겨요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="soloScreen">
+    <button class="back-btn" data-back="landing">처음으로</button>
+    <p class="subtitle">내가 고른 분수를 크게 살펴보세요.</p>
+
+    <nav class="tabs" id="soloTabs">
+      <button class="tab active" data-cat="unit">한 조각만 있어요</button>
+      <button class="tab" data-cat="proper">조각이 여러 개예요</button>
+      <button class="tab" data-cat="mixed">덩어리랑 조각이 같이 있어요</button>
+    </nav>
+
+    <div class="shape-toggle" id="soloShapeToggle">
+      <span>모양 바꾸기</span>
+      <button class="shape-btn active" data-shape="pizza">피자</button>
+      <button class="shape-btn" data-shape="bar">막대과자</button>
+      <button class="shape-btn" data-shape="numberline">수직선</button>
+    </div>
+
+    <main class="stage">
+      <section class="side solo-side">
+        <div class="controls" id="controlsS"></div>
+        <div class="viz" id="vizS"></div>
+        <div class="fraction-label" id="labelS"></div>
+      </section>
+    </main>
+  </section>
+
+  <section class="screen" id="compareScreen">
+    <button class="back-btn" data-back="landing">처음으로</button>
+    <p class="subtitle">피자를 나누어 먹는 사람이 많아질수록, 내가 먹는 한 조각의 크기는 어떻게 변할까요?<br>슬라이더를 움직여서 두 분수의 크기를 직접 비교해 보세요.</p>
+
+    <nav class="tabs" id="compareTabs">
+      <button class="tab active" data-cat="unit">한 조각만 있어요</button>
+      <button class="tab" data-cat="proper">조각이 여러 개예요</button>
+      <button class="tab" data-cat="mixed">덩어리랑 조각이 같이 있어요</button>
+    </nav>
+
+    <div class="shape-toggle" id="compareShapeToggle">
+      <span>모양 바꾸기</span>
+      <button class="shape-btn active" data-shape="pizza">피자</button>
+      <button class="shape-btn" data-shape="bar">막대과자</button>
+      <button class="shape-btn" data-shape="numberline">수직선</button>
+    </div>
+
+    <div class="tool-row">
+      <button class="tool-btn" id="saveImageBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="10.5" r="1.5" fill="currentColor"/><path d="M21 16l-5-5-4 4-3-3-6 6" stroke="currentColor" stroke-width="2"/></svg>
+        이미지로 저장
+      </button>
+      <button class="tool-btn" id="recordBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        음성 녹음 시작
+      </button>
+    </div>
+
+    <div id="captureArea">
+      <main class="stage">
+        <section class="side" id="sideA">
+          <h2>내 분수</h2>
+          <div class="controls" id="controlsA"></div>
+          <div class="viz" id="vizA"></div>
+          <div class="fraction-label" id="labelA"></div>
+        </section>
+
+        <div class="balance-wrap">
+          <svg id="balanceSvg" viewBox="0 0 220 190" width="220" height="190"></svg>
+        </div>
+
+        <section class="side" id="sideB">
+          <h2>친구 분수</h2>
+          <div class="controls" id="controlsB"></div>
+          <div class="viz" id="vizB"></div>
+          <div class="fraction-label" id="labelB"></div>
+        </section>
+      </main>
+
+      <div class="result-banner">
+        <p class="result-title" id="resultTitle"></p>
+        <p class="result-desc" id="resultDesc"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="missionScreen">
+    <button class="back-btn" data-back="landing">처음으로</button>
+    <p class="subtitle">분수 선생님이 되어 친구에게 분수를 설명해 주는 미션이에요.</p>
+
+    <div class="mission-steps">
+      <p>1. 어떤 분수를 뽑을지 카테고리를 선택하고 <strong>분수 뽑기</strong> 버튼을 누르세요.</p>
+      <p>2. <strong>분수 크기 비교하기로 이동</strong>해서 저울로 크기를 비교해요.</p>
+      <p>3. 친구에게 설명하면서 이미지로 저장, 음성 녹음 버튼을 눌러 설명을 기록으로 남겨요.</p>
+    </div>
+
+    <nav class="tabs" id="missionTabs" style="margin-top: 24px;">
+      <button class="tab active" data-mcat="all">전체 (랜덤)</button>
+      <button class="tab" data-mcat="same_denom">분모가 같은 분수</button>
+      <button class="tab" data-mcat="unit">단위분수</button>
+      <button class="tab" data-mcat="proper">진분수</button>
+      <button class="tab" data-mcat="mixed">대분수</button>
+    </nav>
+
+    <div style="text-align:center; margin: 18px 0;">
+      <button class="tool-btn" id="drawBtn" style="font-size: 16px; padding: 12px 28px; margin: 0 auto; background: var(--coral); color: #fff; border-color: var(--coral-dark);">🎲 분수 뽑기</button>
+    </div>
+
+    <div class="mission-preview" id="missionPreview" style="display:none;">
+      <div id="missionCatBadge" style="text-align:center; margin-bottom: 14px; font-family:'Jua', sans-serif; font-size:17px; color: var(--coral-dark);"></div>
+      <div class="stage">
+        <section class="side" id="sideMA">
+          <h2>분수 1</h2>
+          <div class="viz" id="vizMA"></div>
+          <div class="fraction-label" id="labelMA"></div>
+        </section>
+        <section class="side" id="sideMB">
+          <h2>분수 2</h2>
+          <div class="viz" id="vizMB"></div>
+          <div class="fraction-label" id="labelMB"></div>
+        </section>
+      </div>
+      <div style="text-align:center; margin-top:20px;">
+        <button class="tool-btn" id="goCompareFromMission">분수 크기 비교하기로 이동</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.0/lame.min.js"></script>
+<script>
+  var DEFAULTS = {
+    unit:   { A:{whole:0, numer:1, denom:4}, B:{whole:0, numer:1, denom:6} },
+    proper: { A:{whole:0, numer:3, denom:4}, B:{whole:0, numer:3, denom:6} },
+    mixed:  { A:{whole:1, numer:1, denom:4}, B:{whole:1, numer:2, denom:3} }
+  };
+
+  var compareState = {
+    category: 'unit',
+    shape: 'pizza',
+    A: Object.assign({}, DEFAULTS.unit.A),
+    B: Object.assign({}, DEFAULTS.unit.B)
+  };
+  var compareInitialized = false;
+
+  var soloState = {
+    category: 'unit',
+    shape: 'pizza',
+    f: Object.assign({}, DEFAULTS.unit.A)
+  };
+  var soloInitialized = false;
+
+  var missionDraw = null;
+
+  function polarToCartesian(cx, cy, r, angleDeg){
+    var rad = (angleDeg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+
+  function sectorPath(cx, cy, r, startAngle, endAngle){
+    var start = polarToCartesian(cx, cy, r, endAngle);
+    var end = polarToCartesian(cx, cy, r, startAngle);
+    var largeArc = endAngle - startAngle <= 180 ? "0" : "1";
+    return ["M", cx, cy, "L", start.x, start.y, "A", r, r, 0, largeArc, 0, end.x, end.y, "Z"].join(" ");
+  }
+
+  function pizzaSVG(numer, denom, size){
+    var r = size/2 - 5;
+    var cx = size/2, cy = size/2;
+    var anglePer = 360/denom;
+    var inner = "";
+    for(var i=0;i<denom;i++){
+      var startA = i*anglePer, endA = (i+1)*anglePer;
+      var fill = i < numer ? "#FF6B5B" : "#FFFFFF";
+      inner += '<path d="' + sectorPath(cx,cy,r,startA,endA) + '" fill="' + fill + '" stroke="#1B3A63" stroke-width="1.5"/>';
+    }
+    return '<svg class="shape-svg" viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '">' + inner + '</svg>';
+  }
+
+  function barSVG(numer, denom, size){
+    var width = size*1.5, height = size*0.55;
+    var segW = width/denom;
+    var inner = "";
+    for(var i=0;i<denom;i++){
+      var fill = i < numer ? "#FF6B5B" : "#FFFFFF";
+      inner += '<rect x="' + (i*segW) + '" y="0" width="' + segW + '" height="' + height + '" fill="' + fill + '" stroke="#1B3A63" stroke-width="1.5"/>';
+    }
+    return '<svg class="shape-svg" viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height + '">' + inner + '</svg>';
+  }
+
+  function shapeSVG(numer, denom, size, shapeType){
+    return shapeType === 'pizza' ? pizzaSVG(numer, denom, size) : barSVG(numer, denom, size);
+  }
+
+  function numberLineSVG(f, size, category){
+    var maxVal = category === 'mixed' ? 4 : 1;
+    var width = size*1.6, height = 60;
+    var padding = 18;
+    var lineW = width - padding*2;
+    var y = height/2;
+    var svg = '';
+
+    svg += '<line x1="' + padding + '" y1="' + y + '" x2="' + (padding+lineW) + '" y2="' + y + '" stroke="#1B3A63" stroke-width="3" stroke-linecap="round"/>';
+
+    for(var i=0;i<=maxVal;i++){
+      var x = padding + (i/maxVal)*lineW;
+      svg += '<line x1="' + x + '" y1="' + (y-9) + '" x2="' + x + '" y2="' + (y+9) + '" stroke="#1B3A63" stroke-width="2.5"/>';
+      svg += '<text x="' + x + '" y="' + (y+24) + '" font-size="12" fill="#1B3A63" text-anchor="middle">' + i + '</text>';
+    }
+
+    var segStart = f.whole;
+    var segStartX = padding + (segStart/maxVal)*lineW;
+    var segEndX = padding + ((segStart+1)/maxVal)*lineW;
+    var segW = segEndX - segStartX;
+    for(var j=1;j<f.denom;j++){
+      var tx = segStartX + (j/f.denom)*segW;
+      svg += '<line x1="' + tx + '" y1="' + (y-5) + '" x2="' + tx + '" y2="' + (y+5) + '" stroke="#5B7BAA" stroke-width="1.5"/>';
+    }
+
+    var value = f.whole + f.numer/f.denom;
+    var valX = padding + (value/maxVal)*lineW;
+    svg += '<line x1="' + padding + '" y1="' + y + '" x2="' + valX + '" y2="' + y + '" stroke="#FF6B5B" stroke-width="5" stroke-linecap="round"/>';
+    svg += '<circle cx="' + valX + '" cy="' + y + '" r="7" fill="#FF6B5B" stroke="#1B3A63" stroke-width="2"/>';
+
+    return '<svg class="shape-svg" viewBox="0 0 ' + width + ' ' + (height+16) + '" width="' + width + '" height="' + (height+16) + '">' + svg + '</svg>';
+  }
+
+  function valueOf(f){ return f.whole + f.numer / f.denom; }
+
+  function fractionHTML(f, cat){
+    var frac = '<span class="frac"><span class="frac-num">' + f.numer + '</span><span class="frac-bar"></span><span class="frac-den">' + f.denom + '</span></span>';
+    if(cat === 'mixed'){
+      if(f.numer === 0) return '<span class="frac-wrap"><span class="frac-whole">' + f.whole + '</span></span>';
+      var whole = '<span class="frac-whole">' + f.whole + '</span>';
+      return '<span class="frac-wrap">' + whole + frac + '</span>';
+    }
+    return '<span class="frac-wrap">' + frac + '</span>';
+  }
+
+  function renderSide(prefix, f, category, shapeType, big){
+    var viz = document.getElementById('viz' + prefix);
+    viz.innerHTML = '';
+    var mainSize = big ? 220 : 140;
+    var pieceSize = big ? 110 : 78;
+    var lineSize = big ? 190 : 128;
+    if(shapeType === 'numberline'){
+      viz.innerHTML = numberLineSVG(f, lineSize, category);
+    } else if(category === 'mixed'){
+      for(var w=0; w<f.whole; w++){
+        viz.innerHTML += shapeSVG(f.denom, f.denom, pieceSize, shapeType);
+      }
+      viz.innerHTML += shapeSVG(f.numer, f.denom, pieceSize, shapeType);
+    } else {
+      viz.innerHTML = shapeSVG(f.numer, f.denom, mainSize, shapeType);
+    }
+    document.getElementById('label' + prefix).innerHTML = fractionHTML(f, category);
+  }
+
+  function buildControls(prefix, f, category, onChange){
+    var el = document.getElementById('controls' + prefix);
+    var html = '';
+    if(category === 'unit'){
+      html += '<label>전체를 몇 조각으로 나눌까요?' +
+        '<input type="range" min="2" max="12" step="1" value="' + f.denom + '" id="denom' + prefix + '">' +
+        '</label>';
+    } else if(category === 'proper'){
+      html += '<label>전체를 몇 조각으로 나눌까요?' +
+        '<input type="range" min="2" max="12" step="1" value="' + f.denom + '" id="denom' + prefix + '">' +
+        '</label>';
+      html += '<label>몇 조각을 가져올까요?' +
+        '<input type="range" min="1" max="' + (f.denom-1) + '" step="1" value="' + f.numer + '" id="numer' + prefix + '">' +
+        '</label>';
+    } else {
+      html += '<label>덩어리(자연수)는 몇 개인가요?' +
+        '<input type="range" min="0" max="3" step="1" value="' + f.whole + '" id="whole' + prefix + '">' +
+        '</label>';
+      html += '<label>전체를 몇 조각으로 나눌까요?' +
+        '<input type="range" min="2" max="8" step="1" value="' + f.denom + '" id="denom' + prefix + '">' +
+        '</label>';
+      html += '<label>남은 조각은 몇 개인가요?' +
+        '<input type="range" min="0" max="' + (f.denom-1) + '" step="1" value="' + f.numer + '" id="numer' + prefix + '">' +
+        '</label>';
+    }
+    el.innerHTML = html;
+
+    var denomInput = document.getElementById('denom' + prefix);
+    var numerInput = document.getElementById('numer' + prefix);
+    var wholeInput = document.getElementById('whole' + prefix);
+
+    if(denomInput){
+      denomInput.addEventListener('input', function(){
+        f.denom = parseInt(this.value, 10);
+        if(numerInput){
+          var maxNumer = f.denom - 1;
+          numerInput.max = maxNumer;
+          if(f.numer > maxNumer) f.numer = maxNumer;
+          numerInput.value = f.numer;
+        }
+        onChange();
+      });
+    }
+    if(numerInput){
+      numerInput.addEventListener('input', function(){
+        f.numer = parseInt(this.value, 10);
+        onChange();
+      });
+    }
+    if(wholeInput){
+      wholeInput.addEventListener('input', function(){
+        f.whole = parseInt(this.value, 10);
+        onChange();
+      });
+    }
+  }
+
+  function renderBalance(){
+    var valA = valueOf(compareState.A), valB = valueOf(compareState.B);
+    var maxVal = compareState.category === 'mixed' ? 4 : 1;
+    var cupH = 60;
+    var fillA = Math.max(4, Math.min(cupH, (valA/maxVal)*cupH));
+    var fillB = Math.max(4, Math.min(cupH, (valB/maxVal)*cupH));
+
+    var diff = valB - valA;
+    var scale = compareState.category === 'mixed' ? 7 : 22;
+    var angle = Math.max(-16, Math.min(16, diff*scale));
+
+    var cx = 110, cy = 78, half = 78;
+    var svg = '';
+    svg += '<line x1="' + cx + '" y1="' + (cy+8) + '" x2="' + cx + '" y2="182" stroke="#1B3A63" stroke-width="6" stroke-linecap="round"/>';
+    svg += '<polygon points="' + (cx-16) + ',188 ' + (cx+16) + ',188 ' + cx + ',172' + '" fill="#1B3A63"/>';
+
+    svg += '<g transform="rotate(' + angle + ' ' + cx + ' ' + cy + ')">';
+    svg += '<line x1="' + (cx-half) + '" y1="' + cy + '" x2="' + (cx+half) + '" y2="' + cy + '" stroke="#1B3A63" stroke-width="5" stroke-linecap="round"/>';
+
+    var leftX = cx-half, rightX = cx+half;
+    var cupW = 46, cupTop = cy+10;
+
+    svg += '<line x1="' + leftX + '" y1="' + cy + '" x2="' + leftX + '" y2="' + cupTop + '" stroke="#1B3A63" stroke-width="2"/>';
+    svg += '<rect x="' + (leftX-cupW/2) + '" y="' + cupTop + '" width="' + cupW + '" height="' + cupH + '" rx="6" fill="#FFFFFF" stroke="#1B3A63" stroke-width="2.5"/>';
+    svg += '<rect x="' + (leftX-cupW/2+2) + '" y="' + (cupTop+cupH-fillA+2) + '" width="' + (cupW-4) + '" height="' + (fillA-4>0?fillA-4:2) + '" fill="#FF6B5B"/>';
+
+    svg += '<line x1="' + rightX + '" y1="' + cy + '" x2="' + rightX + '" y2="' + cupTop + '" stroke="#1B3A63" stroke-width="2"/>';
+    svg += '<rect x="' + (rightX-cupW/2) + '" y="' + cupTop + '" width="' + cupW + '" height="' + cupH + '" rx="6" fill="#FFFFFF" stroke="#1B3A63" stroke-width="2.5"/>';
+    svg += '<rect x="' + (rightX-cupW/2+2) + '" y="' + (cupTop+cupH-fillB+2) + '" width="' + (cupW-4) + '" height="' + (fillB-4>0?fillB-4:2) + '" fill="#8C6FE6"/>';
+
+    svg += '</g>';
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#1B3A63"/>';
+
+    document.getElementById('balanceSvg').innerHTML = svg;
+  }
+
+  function renderResult(){
+    var valA = valueOf(compareState.A), valB = valueOf(compareState.B);
+    var title, desc;
+    if(Math.abs(valA-valB) < 0.0001){
+      title = '두 분수가 똑같아요';
+    } else if(valA > valB){
+      title = '내 분수가 더 커요';
+    } else {
+      title = '친구 분수가 더 커요';
+    }
+
+    if(compareState.category === 'unit'){
+      desc = '전체를 적게 나눌수록(분모가 작을수록) 한 조각의 크기는 커지고, 많이 나눌수록(분모가 클수록) 한 조각의 크기는 작아져요.';
+    } else if(compareState.category === 'proper'){
+      if(compareState.A.denom === compareState.B.denom){
+        desc = '나눈 조각 수(분모)가 같으면, 가져온 조각 수(분자)가 많을수록 더 큰 분수예요.';
+      } else if(compareState.A.numer === compareState.B.numer){
+        desc = '가져온 조각 수(분자)가 같으면, 전체를 적게 나눌수록(분모가 작을수록) 더 큰 분수예요.';
+      } else {
+        desc = '조각의 크기와 조각의 개수를 함께 살펴보면 어떤 분수가 더 큰지 알 수 있어요.';
+      }
+    } else {
+      desc = '덩어리(자연수) 개수가 많은 쪽이 더 커요. 덩어리 개수가 같으면 남은 조각의 크기를 비교해요.';
+    }
+
+    document.getElementById('resultTitle').textContent = title;
+    document.getElementById('resultDesc').textContent = desc;
+  }
+
+  function renderCompareAll(){
+    renderSide('A', compareState.A, compareState.category, compareState.shape, false);
+    renderSide('B', compareState.B, compareState.category, compareState.shape, false);
+    renderBalance();
+    renderResult();
+  }
+
+  function renderSoloAll(){
+    renderSide('S', soloState.f, soloState.category, soloState.shape, true);
+  }
+
+  function switchCompareCategory(cat){
+    compareState.category = cat;
+    compareState.A = Object.assign({}, DEFAULTS[cat].A);
+    compareState.B = Object.assign({}, DEFAULTS[cat].B);
+    document.querySelectorAll('#compareTabs .tab').forEach(function(t){
+      t.classList.toggle('active', t.dataset.cat === cat);
+    });
+    buildControls('A', compareState.A, cat, renderCompareAll);
+    buildControls('B', compareState.B, cat, renderCompareAll);
+    renderCompareAll();
+  }
+
+  function switchSoloCategory(cat){
+    soloState.category = cat;
+    soloState.f = Object.assign({}, DEFAULTS[cat].A);
+    document.querySelectorAll('#soloTabs .tab').forEach(function(t){
+      t.classList.toggle('active', t.dataset.cat === cat);
+    });
+    buildControls('S', soloState.f, cat, renderSoloAll);
+    renderSoloAll();
+  }
+
+  document.querySelectorAll('#compareTabs .tab').forEach(function(t){
+    t.addEventListener('click', function(){ switchCompareCategory(this.dataset.cat); });
+  });
+  document.querySelectorAll('#soloTabs .tab').forEach(function(t){
+    t.addEventListener('click', function(){ switchSoloCategory(this.dataset.cat); });
+  });
+
+  document.querySelectorAll('#compareShapeToggle .shape-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      compareState.shape = this.dataset.shape;
+      document.querySelectorAll('#compareShapeToggle .shape-btn').forEach(function(b){ b.classList.remove('active'); });
+      this.classList.add('active');
+      renderCompareAll();
+    });
+  });
+  document.querySelectorAll('#soloShapeToggle .shape-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      soloState.shape = this.dataset.shape;
+      document.querySelectorAll('#soloShapeToggle .shape-btn').forEach(function(b){ b.classList.remove('active'); });
+      this.classList.add('active');
+      renderSoloAll();
+    });
+  });
+
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('visible'); });
+    document.getElementById(id).classList.add('visible');
+    document.getElementById('mainSubtitle').style.display = id === 'landing' ? 'block' : 'none';
+  }
+
+  document.getElementById('goSolo').addEventListener('click', function(){
+    if(!soloInitialized){ switchSoloCategory('unit'); soloInitialized = true; }
+    showScreen('soloScreen');
+  });
+  document.getElementById('goCompare').addEventListener('click', function(){
+    if(!compareInitialized){ switchCompareCategory('unit'); compareInitialized = true; }
+    showScreen('compareScreen');
+  });
+  document.getElementById('goMission').addEventListener('click', function(){
+    showScreen('missionScreen');
+  });
+  document.querySelectorAll('[data-back]').forEach(function(btn){
+    btn.addEventListener('click', function(){ showScreen(this.dataset.back); });
+  });
+
+  document.getElementById('soloPreview').innerHTML = pizzaSVG(3, 4, 60);
+  document.getElementById('comparePreview').innerHTML = pizzaSVG(1, 6, 46) + pizzaSVG(1, 3, 46);
+  document.getElementById('missionPreviewIcon').innerHTML = pizzaSVG(2, 5, 60);
+
+  function randInt(min, max){ return min + Math.floor(Math.random()*(max-min+1)); }
+
+  var selectedMissionCat = 'all';
+
+  document.querySelectorAll('#missionTabs .tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      selectedMissionCat = this.dataset.mcat;
+      document.querySelectorAll('#missionTabs .tab').forEach(function(b){
+        b.classList.remove('active');
+      });
+      this.classList.add('active');
+    });
+  });
+
+  var CAT_NAMES = {
+    'same_denom': '분모가 같은 분수',
+    'unit': '단위분수',
+    'proper': '진분수',
+    'mixed': '대분수'
+  };
+
+  function randFraction(cat){
+    if(cat === 'unit'){
+      return { whole:0, numer:1, denom: randInt(2,12) };
+    } else if(cat === 'proper'){
+      var d = randInt(2,12);
+      return { whole:0, numer: randInt(1,d-1), denom: d };
+    } else if(cat === 'mixed'){
+      var dm = randInt(2,8);
+      return { whole: randInt(1,3), numer: randInt(1,dm-1), denom: dm };
+    } else if(cat === 'same_denom'){
+      var d2 = randInt(3,12);
+      return { whole:0, numer: randInt(1,d2-1), denom: d2 };
+    }
+  }
+
+  function drawMissionFractions(){
+    var cat = selectedMissionCat;
+    if(cat === 'all'){
+      var cats = ['same_denom','unit','proper','mixed'];
+      cat = cats[randInt(0, cats.length - 1)];
+    }
+
+    var a, b;
+    if(cat === 'same_denom'){
+      var d = randInt(3, 12);
+      var na = randInt(1, d - 1);
+      var nb = randInt(1, d - 1);
+      var guard = 0;
+      while(na === nb && guard < 20){
+        nb = randInt(1, d - 1);
+        guard++;
+      }
+      a = { whole: 0, numer: na, denom: d };
+      b = { whole: 0, numer: nb, denom: d };
+    } else {
+      a = randFraction(cat);
+      b = randFraction(cat);
+      var guard2 = 0;
+      while(valueOf(a) === valueOf(b) && guard2 < 20){
+        b = randFraction(cat);
+        guard2++;
+      }
+    }
+
+    var compareCat = (cat === 'same_denom') ? 'proper' : cat;
+
+    missionDraw = { category: compareCat, A: a, B: b, drawCat: cat };
+
+    var badgeEl = document.getElementById('missionCatBadge');
+    if(badgeEl){
+      badgeEl.textContent = '✨ [' + (CAT_NAMES[cat] || cat) + '] 카테고리에서 분수를 뽑았어요! ✨';
+    }
+
+    document.getElementById('missionPreview').style.display = 'block';
+    renderSide('MA', missionDraw.A, missionDraw.category, 'pizza', false);
+    renderSide('MB', missionDraw.B, missionDraw.category, 'pizza', false);
+  }
+
+  function goToCompareWithMission(){
+    if(!missionDraw){ return; }
+    compareState.category = missionDraw.category;
+    compareState.A = Object.assign({}, missionDraw.A);
+    compareState.B = Object.assign({}, missionDraw.B);
+    document.querySelectorAll('#compareTabs .tab').forEach(function(t){
+      t.classList.toggle('active', t.dataset.cat === missionDraw.category);
+    });
+    buildControls('A', compareState.A, compareState.category, renderCompareAll);
+    buildControls('B', compareState.B, compareState.category, renderCompareAll);
+    renderCompareAll();
+    compareInitialized = true;
+    showScreen('compareScreen');
+  }
+
+  document.getElementById('drawBtn').addEventListener('click', drawMissionFractions);
+  document.getElementById('goCompareFromMission').addEventListener('click', goToCompareWithMission);
+
+  function saveImage(){
+    if(typeof html2canvas === 'undefined'){
+      alert('이미지 저장 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+      return;
+    }
+    html2canvas(document.getElementById('captureArea'), { backgroundColor: '#EAF6FF', scale: 2 }).then(function(canvas){
+      var link = document.createElement('a');
+      link.download = '분수비교_' + Date.now() + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+  document.getElementById('saveImageBtn').addEventListener('click', saveImage);
+
+  var mediaRecorder = null;
+  var micStream = null;
+  var audioChunks = [];
+  var isRecording = false;
+
+  function downloadBlob(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+  }
+
+  function floatTo16BitPCM(float32Array){
+    var out = new Int16Array(float32Array.length);
+    for(var i=0;i<float32Array.length;i++){
+      var s = Math.max(-1, Math.min(1, float32Array[i]));
+      out[i] = s < 0 ? s*0x8000 : s*0x7FFF;
+    }
+    return out;
+  }
+
+  function exportAsMp3(audioBuffer){
+    if(typeof lamejs === 'undefined'){
+      var fallback = new Blob(audioChunks, { type: 'audio/webm' });
+      downloadBlob(fallback, '분수설명_' + Date.now() + '.webm');
+      return;
+    }
+    var channelData = audioBuffer.getChannelData(0);
+    var samples = floatTo16BitPCM(channelData);
+    var encoder = new lamejs.Mp3Encoder(1, audioBuffer.sampleRate, 128);
+    var blockSize = 1152;
+    var mp3Data = [];
+    for(var i=0;i<samples.length;i+=blockSize){
+      var chunk = samples.subarray(i, i+blockSize);
+      var buf = encoder.encodeBuffer(chunk);
+      if(buf.length > 0){ mp3Data.push(buf); }
+    }
+    var last = encoder.flush();
+    if(last.length > 0){ mp3Data.push(last); }
+    var mp3Blob = new Blob(mp3Data, { type: 'audio/mp3' });
+    downloadBlob(mp3Blob, '분수설명_' + Date.now() + '.mp3');
+  }
+
+  function handleRecordingStop(){
+    var blob = new Blob(audioChunks, { type: audioChunks[0] ? audioChunks[0].type : 'audio/webm' });
+    var reader = new FileReader();
+    reader.onload = function(){
+      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      var audioCtx = new AudioContextClass();
+      audioCtx.decodeAudioData(reader.result, function(audioBuffer){
+        exportAsMp3(audioBuffer);
+      }, function(){
+        downloadBlob(blob, '분수설명_' + Date.now() + '.webm');
+      });
+    };
+    reader.readAsArrayBuffer(blob);
+  }
+
+  function startRecording(){
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+      micStream = stream;
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.addEventListener('dataavailable', function(e){
+        if(e.data && e.data.size > 0){ audioChunks.push(e.data); }
+      });
+      mediaRecorder.addEventListener('stop', handleRecordingStop);
+      mediaRecorder.start();
+      isRecording = true;
+      var btn = document.getElementById('recordBtn');
+      btn.classList.add('recording');
+      btn.lastChild.textContent = ' 정지';
+      document.getElementById('recIndicator').style.display = 'flex';
+    }).catch(function(){
+      alert('마이크 권한이 필요해요. 브라우저의 마이크 권한 허용을 눌러 주세요.');
+    });
+  }
+
+  function stopRecording(){
+    if(mediaRecorder && mediaRecorder.state !== 'inactive'){ mediaRecorder.stop(); }
+    if(micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); }
+    isRecording = false;
+    var btn = document.getElementById('recordBtn');
+    btn.classList.remove('recording');
+    btn.lastChild.textContent = ' 음성 녹음 시작';
+    document.getElementById('recIndicator').style.display = 'none';
+  }
+
+  document.getElementById('recordBtn').addEventListener('click', function(){
+    if(isRecording){ stopRecording(); } else { startRecording(); }
+  });
+</script>
+</body>
+</html>
